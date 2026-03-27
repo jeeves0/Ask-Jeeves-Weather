@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ask Jeeves</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0e0f13;
+    --card: #16181f;
+    --accent: #f0c040;
+    --accent-dark: #7a5f1f;
+    --accent2: #4fc3f7;
+    --text: #f0ede6;
+    --muted: #6b6f7e;
+    --border: #2a2d38;
+    --rain: #4fc3f7;
+    --sun: #f0c040;
+    --warm: #ff7043;
+    --cool: #80cbc4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(12px, 3vw, 20px);
+    padding-bottom: max(clamp(12px, 3vw, 20px), env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Animated background blobs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.12;
+    animation: drift 12s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 500px; height: 500px;
+    background: var(--accent);
+    top: -100px; left: -100px;
+  }
+  body::after {
+    width: 400px; height: 400px;
+    background: var(--accent2);
+    bottom: -80px; right: -80px;
+    animation-delay: -6s;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: clamp(12px, 3vh, 24px);
+    animation: fadeUp 0.6s ease both;
+  }
+  .header-left {}
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(26px, 9vw, 42px);
+    letter-spacing: clamp(1px, 0.35vw, 2px);
+    line-height: 1;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .location-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .theme-note {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .location-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .location-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    width: 160px;
+    padding: 2px 4px;
+    outline: none;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .location-input:focus { border-color: var(--accent); }
+
+  .date-block { text-align: right; }
+  .date-day {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(20px, 5vw, 28px);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .date-rest { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+  .sunscreen-toggle-row,
+  .sunglasses-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+  .advice-toggles {
+    margin-bottom: 2px;
+  }
+  .sunscreen-toggle-label,
+  .sunglasses-toggle-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .advice-toggle-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .advice-toggle-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .advice-toggle-btn.on {
+    background: var(--accent);
+    border-color: var(--accent-dark);
+    color: #0e0f13;
+  }
+  .advice-toggle-btn.on:hover {
+    filter: brightness(1.05);
+    color: #0e0f13;
+  }
+
+  /* ── Temp strip ── */
+  .temp-strip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(14px, 3vh, 20px) clamp(16px, 4vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    animation: fadeUp 0.6s 0.1s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .temp-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(240,192,64,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .temp-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 14vw, 72px);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .temp-unit { font-size: clamp(22px, 6vw, 32px); color: var(--muted); }
+  .temp-right { text-align: right; }
+  .feels-like { font-size: 12px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+  .feels-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .condition-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(6px, 1.5vw, 10px);
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-icon { font-size: 18px; margin-bottom: 6px; }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: clamp(18px, 4vw, 22px); letter-spacing: 1px; margin-top: 2px; }
+  .stat-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width 1s ease;
+    border-radius: 0 3px 0 0;
+  }
+
+  /* ── Outfit card ── */
+  .outfit-card {
+    background: var(--accent);
+    border-radius: 16px;
+    padding: clamp(16px, 3vh, 22px) clamp(16px, 4vw, 24px);
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    animation: fadeUp 0.6s 0.3s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .outfit-card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    pointer-events: none;
+  }
+  .outfit-eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(14,15,19,0.6);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .outfit-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(22px, 6vw, 34px);
+    color: #0e0f13;
+    line-height: 1.1;
+    letter-spacing: 1px;
+  }
+  .outfit-emoji { font-size: 28px; margin-top: 10px; display: block; }
+  .outfit-reason {
+    font-size: 12px;
+    color: rgba(14,15,19,0.65);
+    margin-top: 8px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .outfit-sunscreen,
+  .outfit-sunglasses {
+    font-size: 11px;
+    color: rgba(14,15,19,0.75);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(14,15,19,0.12);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Hourly strip ── */
+  .hourly-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    animation: fadeUp 0.6s 0.4s ease both;
+    scrollbar-width: none;
+  }
+  .hourly-row::-webkit-scrollbar { display: none; }
+  .hour-cell {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    flex: 0 0 auto;
+    text-align: center;
+    min-width: 60px;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+  .hour-cell:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .hour-cell.current:not(.selected) { border-color: rgba(240,192,64,0.45); }
+  .hour-cell.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(240,192,64,0.35);
+  }
+  .hour-time { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .hour-icon { font-size: 18px; margin: 6px 0; }
+  .hour-temp { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+  .hourly-empty {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: clamp(10px, 2vh, 16px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+  .refresh-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .last-update { font-size: 11px; color: var(--muted); }
+
+  /* ── Loading / Error ── */
+  .loading {
+    text-align: center;
+    padding: 60px 0;
+    animation: fadeUp 0.4s ease both;
+  }
+  .loading-spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .error-box {
+    background: var(--card);
+    border: 1px solid #ff5252;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    color: #ff5252;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Toggle F/C */
+  .unit-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--border);
+    border-radius: 20px;
+    padding: 3px;
+  }
+  .unit-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .unit-btn.active { background: var(--accent); color: #0e0f13; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pulse outfit on update */
+  @keyframes pulseCard {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+  .outfit-card.updated { animation: pulseCard 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+  <div class="loading" id="loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Fetching weather…</div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const DEFAULT_LAT  = 35.9132;
+const DEFAULT_LON  = -79.0558;
+const DEFAULT_CITY = "Chapel Hill, NC";
+const LS_LOCATION_DISPLAY = "weatherAppLocationDisplay";
+const LS_LOCATION_PAYLOAD = "weatherAppLocationPayload";
+const LS_THEME_CYCLE = "weatherAppThemeCycle";
+const LS_SUNSCREEN_ADVICE = "weatherAppSunscreenAdvice";
+const LS_SUNGLASSES_ADVICE = "weatherAppSunglassesAdvice";
+
+// ─── STATE ────────────────────────────────────────────────
+let useFahrenheit = true;
+let weatherData   = null;
+/** null = auto-select current slot; otherwise selected display slot id */
+let selectedSlotId = null;
+let activeTheme = null;
+let activeThemeLocationKey = null;
+
+function getSavedOrDefaultLocation() {
+  const read = (store) => {
+    try {
+      const s = store.getItem(LS_LOCATION_DISPLAY);
+      return s && s.trim() ? s.trim() : "";
+    } catch {
+      return "";
+    }
+  };
+  return read(localStorage) || read(sessionStorage) || DEFAULT_CITY;
+}
+
+function saveLocationDisplay(name) {
+  try {
+    localStorage.setItem(LS_LOCATION_DISPLAY, name);
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(LS_LOCATION_DISPLAY, name);
+  } catch { /* ignore */ }
+}
+
+/** Persist coordinates so reloads do not depend on geocoding the same display string again. */
+function getSavedLocationPayload() {
+  const read = (store) => {
+    try {
+      const raw = store.getItem(LS_LOCATION_PAYLOAD);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (typeof o.lat !== "number" || typeof o.lon !== "number" || Number.isNaN(o.lat) || Number.isNaN(o.lon)) return null;
+      if (!o.displayName || !String(o.displayName).trim()) return null;
+      return o;
+    } catch {
+      return null;
+    }
+  };
+  return read(localStorage) || read(sessionStorage);
+}
+
+function loadSunscreenAdviceEnabled() {
+  try {
+    const v = localStorage.getItem(LS_SUNSCREEN_ADVICE);
+    if (v !== null) return v === "1";
+  } catch { /* ignore */ }
+  try {
+    const v = sessionStorage.getItem(LS_SUNSCREEN_ADVICE);
+    if (v !== null) return v === "1";
+  } catch { /* ignore */ }
+  return true;
+}
+
+function saveSunscreenAdviceEnabled(on) {
+  try {
+    localStorage.setItem(LS_SUNSCREEN_ADVICE, on ? "1" : "0");
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(LS_SUNSCREEN_ADVICE, on ? "1" : "0");
+  } catch { /* ignore */ }
+}
+
+function loadSunglassesAdviceEnabled() {
+  try {
+    const v = localStorage.getItem(LS_SUNGLASSES_ADVICE);
+    if (v !== null) return v === "1";
+  } catch { /* ignore */ }
+  try {
+    const v = sessionStorage.getItem(LS_SUNGLASSES_ADVICE);
+    if (v !== null) return v === "1";
+  } catch { /* ignore */ }
+  return true;
+}
+
+function saveSunglassesAdviceEnabled(on) {
+  try {
+    localStorage.setItem(LS_SUNGLASSES_ADVICE, on ? "1" : "0");
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(LS_SUNGLASSES_ADVICE, on ? "1" : "0");
+  } catch { /* ignore */ }
+}
+
+function saveLocationPayload(geo) {
+  const payload = {
+    displayName: geo.name,
+    lat: geo.lat,
+    lon: geo.lon,
+    city: geo.city || "",
+    state: geo.state || "",
+  };
+  const json = JSON.stringify(payload);
+  try {
+    localStorage.setItem(LS_LOCATION_PAYLOAD, json);
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(LS_LOCATION_PAYLOAD, json);
+  } catch { /* ignore */ }
+  saveLocationDisplay(geo.name);
+}
+
+function getPersistedCycleMap() {
+  const parse = (raw) => {
+    try {
+      return JSON.parse(raw || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const fromSs = parse(sessionStorage.getItem(LS_THEME_CYCLE));
+  const fromLs = parse(localStorage.getItem(LS_THEME_CYCLE));
+  return { ...fromSs, ...fromLs };
+}
+
+function setPersistedCycleMap(map) {
+  const json = JSON.stringify(map);
+  try {
+    localStorage.setItem(LS_THEME_CYCLE, json);
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(LS_THEME_CYCLE, json);
+  } catch { /* ignore */ }
+}
+
+function poolsMatchOrder(order, pool) {
+  if (!order?.length || order.length !== pool.length) return false;
+  const set = new Set(order);
+  if (set.size !== pool.length) return false;
+  for (const p of pool) {
+    if (!set.has(p)) return false;
+  }
+  return true;
+}
+
+function shufflePool(pool) {
+  const a = [...pool];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const SCHOOL_TEAM_COLORS = {
+  "UNC": { primary: "#4B9CD3", accent: "#13294B" },
+  "Duke": { primary: "#00539B", accent: "#012169" },
+  "NC State": { primary: "#CC0000", accent: "#990000" },
+  "UNC Charlotte": { primary: "#005035", accent: "#A49665" },
+  "Detroit Mercy": { primary: "#A6093D", accent: "#002D72" },
+  "Catholic University of America": { primary: "#990000", accent: "#005E8C" },
+  "Belmont Abbey College": { primary: "#B8202D", accent: "#231F20" },
+  "University of Dallas": { primary: "#001A4B", accent: "#000000" },
+  "University of Michigan": { primary: "#FFCB05", accent: "#00274C" },
+  "University of Illinois": { primary: "#FF5F05", accent: "#13294B" },
+  "Drexel University": { primary: "#07294D", accent: "#FFC600" },
+  "St. Bonaventure University": { primary: "#4E3227", accent: "#FDDA24" },
+};
+
+const LOCATION_THEME_POOLS = {
+  "chapel hill, nc": ["UNC"],
+  "durham, nc": ["Duke"],
+  "raleigh, nc": ["NC State"],
+  "charlotte, nc": ["UNC Charlotte", "Catholic University of America", "Belmont Abbey College", "University of Dallas", "University of Michigan", "Drexel University", "St. Bonaventure University"],
+  "detroit, mi": ["Detroit Mercy", "Catholic University of America", "Belmont Abbey College", "University of Dallas", "University of Michigan", "UNC", "Drexel University", "St. Bonaventure University"],
+  "troy, mi": ["Detroit Mercy", "Catholic University of America", "Belmont Abbey College", "University of Dallas", "University of Michigan", "UNC", "Drexel University", "St. Bonaventure University"],
+  "arlington heights, il": ["University of Illinois", "Catholic University of America", "Belmont Abbey College", "University of Dallas", "University of Michigan", "UNC", "Drexel University", "St. Bonaventure University"],
+  "hickory, nc": ["UNC", "Catholic University of America", "Belmont Abbey College", "University of Dallas", "University of Michigan", "Drexel University", "St. Bonaventure University"],
+};
+
+const DEFAULT_UI_THEME = {
+  name: "Default",
+  bg: "#0e0f13",
+  card: "#16181f",
+  accent: "#f0c040",
+  accentDark: "#7a5f1f",
+  text: "#f0ede6",
+  muted: "#6b6f7e",
+  border: "#2a2d38",
+  accent2: "#4fc3f7",
+  rain: "#4fc3f7",
+  sun: "#f0c040",
+  warm: "#ff7043",
+  cool: "#80cbc4",
+  label: "Theme: Default",
+};
+
+const STATE_ABBREVIATIONS = {
+  "north carolina": "nc",
+  "michigan": "mi",
+  "illinois": "il",
+  "nc": "nc",
+  "mi": "mi",
+  "il": "il",
+};
+
+function normalizeToken(value = "") {
+  return String(value).toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
+}
+
+function normalizeState(state = "") {
+  const token = normalizeToken(state);
+  if (!token) return "";
+  return STATE_ABBREVIATIONS[token] || token;
+}
+
+function normalizeCity(city = "") {
+  return normalizeToken(city);
+}
+
+function normalizeLocationKey(city = "", state = "") {
+  const c = normalizeCity(city);
+  const s = normalizeState(state);
+  if (!c) return "";
+  return s ? `${c}, ${s}` : c;
+}
+
+function parseLocationFromDisplayName(displayName = "") {
+  const parts = String(displayName).split(",").map(p => p.trim()).filter(Boolean);
+  return { city: parts[0] || "", state: parts[1] || "" };
+}
+
+function hexToRgb(hex) {
+  const raw = String(hex).replace("#", "").trim();
+  const normalized = raw.length === 3 ? raw.split("").map(ch => ch + ch).join("") : raw;
+  const intVal = parseInt(normalized, 16);
+  return { r: (intVal >> 16) & 255, g: (intVal >> 8) & 255, b: intVal & 255 };
+}
+
+function rgbToHex({ r, g, b }) {
+  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+  return `#${[clamp(r), clamp(g), clamp(b)].map(n => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function mixHex(a, b, ratioToB) {
+  const x = hexToRgb(a);
+  const y = hexToRgb(b);
+  const t = Math.max(0, Math.min(1, ratioToB));
+  return rgbToHex({
+    r: x.r + (y.r - x.r) * t,
+    g: x.g + (y.g - x.g) * t,
+    b: x.b + (y.b - x.b) * t,
+  });
+}
+
+function buildUiTheme(themeName) {
+  const brand = SCHOOL_TEAM_COLORS[themeName];
+  if (!brand) return { ...DEFAULT_UI_THEME };
+
+  const bg = mixHex("#0a0f18", brand.accent, 0.26);
+  const card = mixHex(bg, "#ffffff", 0.06);
+  const text = "#eef3fb";
+  const muted = mixHex(text, bg, 0.62);
+  const border = mixHex(brand.accent, bg, 0.6);
+  const accent = brand.primary;
+  const accentDark = mixHex(brand.accent, "#000000", 0.2);
+  const accent2 = mixHex(brand.primary, brand.accent, 0.35);
+
+  return {
+    name: themeName,
+    bg,
+    card,
+    accent,
+    accentDark,
+    text,
+    muted,
+    border,
+    accent2,
+    rain: accent2,
+    sun: accent,
+    warm: mixHex("#ff7043", brand.primary, 0.2),
+    cool: mixHex("#80cbc4", brand.accent, 0.2),
+    label: `Theme: ${themeName}`,
+  };
+}
+
+function getThemeForLocation(city = "", state = "") {
+  const fullKey = normalizeLocationKey(city, state);
+  const cityOnly = normalizeCity(city);
+  const lookupKey = fullKey || cityOnly || "__default__";
+  let pool = LOCATION_THEME_POOLS[fullKey];
+
+  if (!pool || !pool.length) {
+    if (cityOnly) {
+      const matchKey = Object.keys(LOCATION_THEME_POOLS).find(k => k.startsWith(`${cityOnly},`));
+      pool = matchKey ? LOCATION_THEME_POOLS[matchKey] : null;
+    }
+  }
+
+  if (!pool || !pool.length) return { ...DEFAULT_UI_THEME };
+
+  const all = getPersistedCycleMap();
+  let cycle = all[lookupKey];
+  if (!cycle || !poolsMatchOrder(cycle.order, pool) || typeof cycle.nextIdx !== "number" || cycle.nextIdx < 0 || cycle.nextIdx >= cycle.order.length) {
+    cycle = { order: shufflePool(pool), nextIdx: 0 };
+  }
+
+  const themeName = cycle.order[cycle.nextIdx];
+  cycle.nextIdx += 1;
+  if (cycle.nextIdx >= cycle.order.length) {
+    cycle.order = shufflePool(pool);
+    cycle.nextIdx = 0;
+  }
+  setPersistedCycleMap({ ...all, [lookupKey]: cycle });
+
+  return buildUiTheme(themeName);
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  root.style.setProperty("--bg", theme.bg);
+  root.style.setProperty("--card", theme.card);
+  root.style.setProperty("--accent", theme.accent);
+  root.style.setProperty("--accent-dark", theme.accentDark);
+  root.style.setProperty("--text", theme.text);
+  root.style.setProperty("--muted", theme.muted);
+  root.style.setProperty("--border", theme.border);
+  root.style.setProperty("--accent2", theme.accent2);
+  root.style.setProperty("--rain", theme.rain);
+  root.style.setProperty("--sun", theme.sun);
+  root.style.setProperty("--warm", theme.warm);
+  root.style.setProperty("--cool", theme.cool);
+}
+
+function ensureThemeForLocation(city = "", state = "", options = {}) {
+  const key = normalizeLocationKey(city, state) || normalizeCity(city) || "__default__";
+  const forceRotate = !!options.forceRotate;
+  if (activeTheme && activeThemeLocationKey === key && !forceRotate) return activeTheme;
+  activeTheme = getThemeForLocation(city, state);
+  activeThemeLocationKey = key;
+  applyTheme(activeTheme);
+  return activeTheme;
+}
+
+function shouldAdviseZincSunscreen(uv, wmoCode) {
+  if (uv >= 5) return true;
+  const sunny = wmoCode === 0;
+  const partlyCloudy = wmoCode >= 1 && wmoCode <= 2;
+  return uv >= 3 && (sunny || partlyCloudy);
+}
+
+function isDaylightHourFromHourlyIndex(hourly, idx) {
+  const t = new Date(hourly.time[idx] + ":00");
+  const hr = t.getHours();
+  return hr >= 6 && hr < 20;
+}
+
+/** Clear-sky (sunny) daytime hours in a row from startIdx; stops at night or non-clear conditions. */
+function countConsecutiveSunnyDayHours(hourly, startIdx) {
+  const n = hourly.time.length;
+  if (startIdx < 0 || startIdx >= n) return 0;
+  let count = 0;
+  for (let i = startIdx; i < n; i++) {
+    if (hourly.weather_code[i] !== 0 || !isDaylightHourFromHourlyIndex(hourly, i)) break;
+    count++;
+  }
+  return count;
+}
+
+function tempFahrenheitAbove85(tempC) {
+  return (tempC * 9 / 5 + 32) > 85;
+}
+
+function shouldAdviseSunglasses(mainTempC, hourly, hourlyStartIdx) {
+  if (!tempFahrenheitAbove85(mainTempC)) return false;
+  return countConsecutiveSunnyDayHours(hourly, hourlyStartIdx) > 2;
+}
+
+// ─── OUTFIT LOGIC ─────────────────────────────────────────
+function getOutfit(feelsC, wmoCode, rainChancePct, precipNext2HoursMm, windMph, snowChancePct) {
+  const feelsF = cToF(feelsC);
+  const sunny = wmoCode === 0;
+  const partlyCloudy = wmoCode >= 1 && wmoCode <= 2;
+  const cloudy = wmoCode === 3;
+
+  let outfit = "Light pants and a t-shirt";
+  let emoji = "👕👖";
+  let reason = "Moderate temperatures call for light layers.";
+
+  // Base outfit rules requested by user
+  if (feelsF > 65 && (sunny || partlyCloudy || cloudy)) {
+    outfit = "Shorts and a t-shirt";
+    emoji = "👕🩳";
+    reason = "Feels-like is above 65°F with fair/cloudy skies.";
+  } else if (feelsF >= 50 && feelsF <= 64 && cloudy) {
+    outfit = "Quarterzip";
+    emoji = "🧥";
+    reason = "50-64°F and cloudy, so a quarterzip is a good call.";
+  } else if (feelsF >= 50 && feelsF <= 64) {
+    outfit = "Light pants and a t-shirt or hoodie with shorts";
+    emoji = "👕👖";
+    reason = "50-64°F gives you two comfortable options.";
+  } else if (windMph < 7 && feelsF === 35) {
+    if (cloudy) {
+      outfit = "Puffer coat";
+      emoji = "🧥";
+      reason = "35°F and calm; overcast (cloudy) conditions favor a puffer.";
+    } else {
+      outfit = "Hoodie";
+      emoji = "🧥";
+      reason = "35°F and calm; clearer or brighter conditions favor a hoodie.";
+    }
+  } else if ((windMph >= 7 && feelsF < 40) || feelsF < 35) {
+    outfit = "Puffer coat";
+    emoji = "🧥";
+    reason = "Cold enough or windy enough for a puffer: wind ≥ 7 mph with feels-like under 40°F, or feels-like under 35°F.";
+  } else if (windMph < 7 && feelsF >= 36 && feelsF <= 49) {
+    outfit = "Hoodie";
+    emoji = "🧥";
+    reason = "Calm air (under 7 mph) and feels-like between 36°F and 49°F.";
+  } else if (feelsF <= 49) {
+    outfit = "Sweatpants";
+    emoji = "👖";
+    reason = "Cold band without matching puffer/hoodie rules — warm bottoms.";
+  }
+
+  // Add-on rules requested by user
+  const addOns = [];
+  if (rainChancePct >= 50) addOns.push("add umbrella");
+  if ((precipNext2HoursMm / 25.4) >= 1) addOns.push("rain jacket");
+  if (snowChancePct > 70 || (windMph > 8 && feelsF < 35)) {
+    addOns.push("gloves", "warm hat");
+  }
+
+  if (addOns.length) {
+    outfit += " + " + addOns.join(" + ");
+    reason += ` Extras triggered: ${addOns.join(", ")}.`;
+  }
+
+  return { outfit, emoji, reason };
+}
+
+// ─── WEATHER ICON ─────────────────────────────────────────
+function getWeatherIcon(wmoCode, isDay) {
+  if (wmoCode === 0) return isDay ? "☀️" : "🌙";
+  if (wmoCode <= 2)  return isDay ? "⛅" : "🌤️";
+  if (wmoCode <= 3)  return "☁️";
+  if (wmoCode <= 49) return "🌫️";
+  if (wmoCode <= 59) return "🌦️";
+  if (wmoCode <= 69) return "🌧️";
+  if (wmoCode <= 79) return "🌨️";
+  if (wmoCode <= 82) return "🌦️";
+  if (wmoCode <= 94) return "⛈️";
+  return "🌩️";
+}
+
+function getConditionLabel(wmoCode) {
+  if (wmoCode === 0)  return "Clear sky";
+  if (wmoCode <= 2)   return "Partly cloudy";
+  if (wmoCode <= 3)   return "Overcast";
+  if (wmoCode <= 49)  return "Foggy";
+  if (wmoCode <= 59)  return "Drizzle";
+  if (wmoCode <= 69)  return "Rainy";
+  if (wmoCode <= 79)  return "Snow";
+  if (wmoCode <= 82)  return "Rain showers";
+  if (wmoCode <= 94)  return "Thunderstorm";
+  return "Storm";
+}
+
+// ─── UNIT HELPERS ─────────────────────────────────────────
+const cToF = c => Math.round(c * 9/5 + 32);
+const fmt  = c => useFahrenheit ? `${cToF(c)}` : `${Math.round(c)}`;
+const unit = ()  => useFahrenheit ? "°F" : "°C";
+
+// ─── FETCH ────────────────────────────────────────────────
+async function fetchWeather(lat, lon) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,uv_index,wind_speed_10m,is_day` +
+    `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,wind_speed_10m,precipitation,precipitation_probability,weather_code` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+    `&forecast_days=2&timezone=auto`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("Weather API error");
+  return resp.json();
+}
+
+// ─── GEOCODE ──────────────────────────────────────────────
+async function geocode(query) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("Geocoding API error");
+  const data = await resp.json();
+  if (!data.results?.length) throw new Error("Location not found");
+  const result = data.results[0];
+  return {
+    lat: result.latitude,
+    lon: result.longitude,
+    city: result.name || "",
+    state: result.admin1 || "",
+    name: result.name + (result.admin1 ? ", " + result.admin1 : ""),
+  };
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function render(data, cityName, locationMeta = null, options = {}) {
+  weatherData = data;
+  const parsed = parseLocationFromDisplayName(cityName);
+  const cityForTheme = locationMeta?.city || parsed.city;
+  const stateForTheme = locationMeta?.state || parsed.state;
+  const theme = ensureThemeForLocation(cityForTheme, stateForTheme, { forceRotate: !!options.forceRotateTheme });
+
+  const cur  = data.current;
+  const now  = new Date();
+  const hour = now.getHours();
+
+  const hourlyTimes = data.hourly.time;
+  const nHourly = hourlyTimes.length;
+  const curHourStr  = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(hour).padStart(2,'0')}:00`;
+  let hIdx = hourlyTimes.findIndex(t => t === curHourStr);
+  if (hIdx < 0) hIdx = 0;
+
+  const getYmd = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  // Build 6 display slots: next 4 hours + tomorrow averages (8/10 and 1/2)
+  const slots = [];
+  const remainingHours = Math.max(0, nHourly - hIdx);
+  const displayHours = Math.min(4, remainingHours);
+  for (let i = 0; i < displayHours; i++) {
+    const idx = hIdx + i;
+    const t = new Date(data.hourly.time[idx] + ":00");
+    slots.push({
+      id: `h-${idx}`,
+      type: "hour",
+      idx,
+      label: i === 0 ? "Now" : t.toLocaleTimeString('en-US', { hour:'numeric', hour12:true }),
+      icon: getWeatherIcon(data.hourly.weather_code[idx], t.getHours() >= 6 && t.getHours() < 20),
+      temp: data.hourly.temperature_2m[idx],
+      isNowSlot: idx === hIdx,
+    });
+  }
+
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const tomorrowYmd = getYmd(tomorrow);
+  const i8  = hourlyTimes.findIndex(t => t === `${tomorrowYmd}T08:00`);
+  const i10 = hourlyTimes.findIndex(t => t === `${tomorrowYmd}T10:00`);
+  const i13 = hourlyTimes.findIndex(t => t === `${tomorrowYmd}T13:00`);
+  const i14 = hourlyTimes.findIndex(t => t === `${tomorrowYmd}T14:00`);
+
+  if (i8 >= 0 && i10 >= 0) {
+    slots.push({
+      id: `avg-${i8}-${i10}`,
+      type: "avg",
+      firstIdx: i8,
+      secondIdx: i10,
+      label: "Tm 8-10a",
+      icon: getWeatherIcon(data.hourly.weather_code[i8], true),
+      temp: (data.hourly.temperature_2m[i8] + data.hourly.temperature_2m[i10]) / 2,
+      isNowSlot: false,
+    });
+  }
+  if (i13 >= 0 && i14 >= 0) {
+    slots.push({
+      id: `avg-${i13}-${i14}`,
+      type: "avg",
+      firstIdx: i13,
+      secondIdx: i14,
+      label: "Tm 1-2p",
+      icon: getWeatherIcon(data.hourly.weather_code[i13], true),
+      temp: (data.hourly.temperature_2m[i13] + data.hourly.temperature_2m[i14]) / 2,
+      isNowSlot: false,
+    });
+  }
+
+  const selectedSlot = slots.find(s => s.id === selectedSlotId) || slots[0];
+  selectedSlotId = selectedSlot ? selectedSlot.id : null;
+  const useLive = selectedSlot?.type === "hour" && selectedSlot.idx === hIdx;
+
+  let mainTemp, wmoCode, rainChance, humidity, feelsC, uv, isDayBig, windMph, precipNext2HoursMm, snowChance;
+  if (!selectedSlot) {
+    showError("No forecast data available.");
+    return;
+  } else if (useLive) {
+    mainTemp = cur.temperature_2m;
+    wmoCode = cur.weather_code;
+    rainChance = data.hourly.precipitation_probability[hIdx] ?? 0;
+    humidity = cur.relative_humidity_2m;
+    feelsC = cur.apparent_temperature;
+    uv = cur.uv_index ?? 0;
+    windMph = cur.wind_speed_10m != null ? (cur.wind_speed_10m * 0.621371) : ((data.hourly.wind_speed_10m?.[hIdx] ?? 0) * 0.621371);
+    const p0 = data.hourly.precipitation?.[hIdx] ?? 0;
+    const p1 = data.hourly.precipitation?.[hIdx + 1] ?? 0;
+    precipNext2HoursMm = p0 + p1;
+    const snowCode = (wmoCode >= 71 && wmoCode <= 77) || wmoCode === 85 || wmoCode === 86;
+    snowChance = snowCode ? rainChance : 0;
+    isDayBig = !!cur.is_day;
+  } else if (selectedSlot.type === "hour") {
+    const h = data.hourly;
+    const t = new Date(hourlyTimes[selectedSlot.idx] + ":00");
+    const hr = t.getHours();
+    const isDay = hr >= 6 && hr < 20;
+    mainTemp = h.temperature_2m[selectedSlot.idx];
+    wmoCode = h.weather_code[selectedSlot.idx];
+    rainChance = h.precipitation_probability[selectedSlot.idx] ?? 0;
+    humidity = h.relative_humidity_2m[selectedSlot.idx] ?? 0;
+    feelsC = h.apparent_temperature[selectedSlot.idx] ?? mainTemp;
+    uv = h.uv_index?.[selectedSlot.idx] ?? 0;
+    windMph = (h.wind_speed_10m?.[selectedSlot.idx] ?? 0) * 0.621371;
+    const p0 = h.precipitation?.[selectedSlot.idx] ?? 0;
+    const p1 = h.precipitation?.[selectedSlot.idx + 1] ?? 0;
+    precipNext2HoursMm = p0 + p1;
+    const snowCode = (wmoCode >= 71 && wmoCode <= 77) || wmoCode === 85 || wmoCode === 86;
+    snowChance = snowCode ? rainChance : 0;
+    isDayBig = isDay;
+  } else {
+    const h = data.hourly;
+    const firstIdx = selectedSlot.firstIdx;
+    const secondIdx = selectedSlot.secondIdx;
+    const t = new Date(hourlyTimes[firstIdx] + ":00");
+    const hr = t.getHours();
+    const isDay = hr >= 6 && hr < 20;
+    // For averaged slots, use average temperature and first-hour weather conditions.
+    mainTemp = (h.temperature_2m[firstIdx] + h.temperature_2m[secondIdx]) / 2;
+    wmoCode = h.weather_code[firstIdx];
+    rainChance = h.precipitation_probability[firstIdx] ?? 0;
+    humidity = h.relative_humidity_2m[firstIdx] ?? 0;
+    feelsC = ((h.apparent_temperature[firstIdx] ?? mainTemp) + (h.apparent_temperature[secondIdx] ?? mainTemp)) / 2;
+    uv = h.uv_index?.[firstIdx] ?? 0;
+    windMph = (h.wind_speed_10m?.[firstIdx] ?? 0) * 0.621371;
+    const p0 = h.precipitation?.[firstIdx] ?? 0;
+    const p1 = h.precipitation?.[secondIdx] ?? 0;
+    precipNext2HoursMm = p0 + p1;
+    const snowCode = (wmoCode >= 71 && wmoCode <= 77) || wmoCode === 85 || wmoCode === 86;
+    snowChance = snowCode ? rainChance : 0;
+    isDayBig = isDay;
+  }
+
+  const outfit = getOutfit(feelsC, wmoCode, rainChance, precipNext2HoursMm, windMph, snowChance);
+  const sunscreenOn = loadSunscreenAdviceEnabled();
+  const sunscreenLine = sunscreenOn && shouldAdviseZincSunscreen(uv, wmoCode) ? "Apply zinc sunscreen" : "";
+
+  let hourlyAdviceIdx = hIdx;
+  if (selectedSlot.type === "hour") hourlyAdviceIdx = selectedSlot.idx;
+  else if (selectedSlot.type === "avg") hourlyAdviceIdx = selectedSlot.firstIdx;
+
+  const sunglassesOn = loadSunglassesAdviceEnabled();
+  const sunglassesLine = sunglassesOn && shouldAdviseSunglasses(mainTemp, data.hourly, hourlyAdviceIdx)
+    ? "Wear sunglasses — sunny for more than 2 hours straight and above 85°F."
+    : "";
+
+  const dateStr = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const [weekday, ...rest] = dateStr.split(', ');
+  const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+
+  const slotTimePretty = selectedSlot.type === "hour"
+    ? new Date(hourlyTimes[selectedSlot.idx] + ":00").toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true })
+    : selectedSlot.label.replace("Tm", "Tomorrow");
+  const outfitEyebrow = useLive
+    ? "Today's outfit recommendation"
+    : `Outfit for ${slotTimePretty}`;
+
+  const footerSub = useLive
+    ? `Updated ${timeStr}`
+    : `Showing ${slotTimePretty} forecast · Refreshed ${timeStr}`;
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">ASK<br><span>JEEVES</span></div>
+        <div class="location-row">
+          <span class="location-label">📍</span>
+          <input class="location-input" id="locInput" value="${cityName}" placeholder="Enter city…"/>
+        </div>
+        <div class="theme-note">${theme.label}</div>
+      </div>
+      <div class="date-block">
+        <div class="date-day">${weekday.toUpperCase()}</div>
+        <div class="date-rest">${rest.join(', ')}</div>
+        <div style="margin-top:10px">
+          <div class="unit-toggle">
+            <button class="unit-btn ${useFahrenheit?'active':''}" id="btnF">°F</button>
+            <button class="unit-btn ${!useFahrenheit?'active':''}" id="btnC">°C</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="temp-strip">
+      <div>
+        <div class="temp-main">${fmt(mainTemp)}<span class="temp-unit">${unit()}</span></div>
+        <div class="condition-tag">${getConditionLabel(wmoCode)}</div>
+      </div>
+      <div class="temp-right">
+        <div class="feels-like">Feels like</div>
+        <div class="feels-val">${fmt(feelsC)}${unit()}</div>
+        <div style="font-size:32px;margin-top:4px">${getWeatherIcon(wmoCode, isDayBig)}</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">💧</div>
+        <div class="stat-label">Humidity</div>
+        <div class="stat-val">${humidity}%</div>
+        <div class="stat-bar" style="width:${humidity}%"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🌧️</div>
+        <div class="stat-label">Rain chance</div>
+        <div class="stat-val">${rainChance}%</div>
+        <div class="stat-bar" style="width:${rainChance}%;background:var(--accent2)"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">☀️</div>
+        <div class="stat-label">UV Index</div>
+        <div class="stat-val">${Math.round(uv)}</div>
+        <div class="stat-bar" style="width:${Math.min(uv/11*100,100)}%;background:var(--warm)"></div>
+      </div>
+    </div>
+
+    <div class="advice-toggles">
+      <div class="sunscreen-toggle-row">
+        <span class="sunscreen-toggle-label">Sunscreen tips</span>
+        <button type="button" id="sunscreenToggle" class="advice-toggle-btn${sunscreenOn ? ' on' : ''}" aria-pressed="${sunscreenOn}">${sunscreenOn ? "On" : "Off"}</button>
+      </div>
+      <div class="sunglasses-toggle-row">
+        <span class="sunglasses-toggle-label">Sunglasses tips</span>
+        <button type="button" id="sunglassesToggle" class="advice-toggle-btn${sunglassesOn ? ' on' : ''}" aria-pressed="${sunglassesOn}">${sunglassesOn ? "On" : "Off"}</button>
+      </div>
+    </div>
+
+    <div class="outfit-card" id="outfitCard">
+      <div class="outfit-eyebrow">${outfitEyebrow}</div>
+      <div class="outfit-text">${outfit.outfit.toUpperCase()}</div>
+      <span class="outfit-emoji">${outfit.emoji}</span>
+      <div class="outfit-reason">${outfit.reason}</div>
+      ${sunscreenLine ? `<div class="outfit-sunscreen">☀️ ${sunscreenLine}</div>` : ""}
+      ${sunglassesLine ? `<div class="outfit-sunglasses">😎 ${sunglassesLine}</div>` : ""}
+    </div>
+
+    <div class="hourly-row" id="hourlyRow">
+      ${slots.length
+        ? slots.map(s => `
+          <div class="hour-cell ${s.isNowSlot ? 'current' : ''} ${s.id === selectedSlot.id ? 'selected' : ''}" data-slot-id="${s.id}" title="Show weather for this time">
+            <div class="hour-time">${s.label}</div>
+            <div class="hour-icon">${s.icon}</div>
+            <div class="hour-temp">${fmt(s.temp)}${unit()}</div>
+          </div>
+        `).join('')
+        : `<div class="hourly-empty">No hourly forecast data available right now.</div>`}
+    </div>
+
+    <div class="footer">
+      <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+      <div class="last-update">${footerSub}</div>
+    </div>
+  `;
+
+  // Events
+  document.getElementById('btnF').onclick = () => { useFahrenheit = true;  render(weatherData, cityName); };
+  document.getElementById('btnC').onclick = () => { useFahrenheit = false; render(weatherData, cityName); };
+
+  document.getElementById('refreshBtn').onclick = () => init(null, { periodic: false });
+
+  document.getElementById('sunscreenToggle').addEventListener('click', () => {
+    saveSunscreenAdviceEnabled(!loadSunscreenAdviceEnabled());
+    render(weatherData, cityName);
+  });
+
+  document.getElementById('sunglassesToggle').addEventListener('click', () => {
+    saveSunglassesAdviceEnabled(!loadSunglassesAdviceEnabled());
+    render(weatherData, cityName);
+  });
+
+  document.querySelectorAll('.hour-cell[data-slot-id]').forEach((el) => {
+    el.addEventListener('click', () => {
+      selectedSlotId = el.getAttribute('data-slot-id');
+      render(weatherData, cityName);
+    });
+  });
+
+  const locInput = document.getElementById('locInput');
+  locInput.addEventListener('keydown', async (e) => {
+    if (e.key !== 'Enter') return;
+    const q = locInput.value.trim();
+    if (!q) return;
+    try {
+      showLoading("Finding " + q + "…");
+      const geo = await geocode(q);
+      const wd  = await fetchWeather(geo.lat, geo.lon);
+      selectedSlotId = null;
+      saveLocationPayload(geo);
+      render(wd, geo.name, { city: geo.city, state: geo.state }, { forceRotateTheme: false });
+    } catch(err) {
+      showError("Couldn't find that location. Try 'Paris, France' or 'Tokyo'.");
+    }
+  });
+}
+
+function showLoading(msg = "Fetching weather…") {
+  document.getElementById('app').innerHTML = `
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">${msg}</div>
+    </div>`;
+}
+
+function showError(msg) {
+  document.getElementById('app').innerHTML = `<div class="error-box">⚠️ ${msg}</div>`;
+}
+
+/** True only for a real browser reload (F5 / refresh), not first visit or in-app refresh. */
+function isBrowserReload() {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'reload') return true;
+  } catch { /* ignore */ }
+  try {
+    if (typeof performance.navigation !== 'undefined' && performance.navigation.type === 1) return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
+/**
+ * @param {string|null} manualCity - geocode query; if null, derive from context (saved / input / periodic).
+ * @param {{ rotateTheme?: boolean, periodic?: boolean }} options - rotateTheme: new university colors (browser reload only); periodic: 30-min refresh.
+ */
+async function init(manualCity = null, options = {}) {
+  const rotateTheme = !!options.rotateTheme;
+  const periodic = !!options.periodic;
+  showLoading();
+  try {
+    selectedSlotId = null;
+
+    // Reload / refresh / periodic: use last resolved coordinates first (no geocode).
+    // That avoids failures when the geocoder doesn't match the saved label exactly.
+    if (manualCity == null) {
+      const saved = getSavedLocationPayload();
+      if (saved) {
+        const data = await fetchWeather(saved.lat, saved.lon);
+        render(data, saved.displayName, { city: saved.city, state: saved.state }, { forceRotateTheme: rotateTheme });
+        return;
+      }
+    }
+
+    let cityQuery = manualCity;
+    if (cityQuery == null) {
+      cityQuery = periodic
+        ? (document.getElementById('locInput')?.value?.trim() || getSavedOrDefaultLocation())
+        : getSavedOrDefaultLocation();
+    }
+
+    const geo = await geocode(cityQuery);
+    const data = await fetchWeather(geo.lat, geo.lon);
+    saveLocationPayload(geo);
+    render(data, geo.name, { city: geo.city, state: geo.state }, { forceRotateTheme: rotateTheme });
+  } catch(e) {
+    // Do not overwrite saved location — a failed geocode/weather call should not erase the user's stored city.
+    try {
+      const fallbackData = await fetchWeather(DEFAULT_LAT, DEFAULT_LON);
+      render(fallbackData, DEFAULT_CITY, { city: "Chapel Hill", state: "NC" }, { forceRotateTheme: rotateTheme });
+    } catch {
+      showError(`Couldn't load weather. ${e?.message || "Check your connection and try refreshing."}`);
+    }
+  }
+}
+
+// Auto-refresh every 30 minutes (same city + same theme)
+setInterval(() => init(null, { periodic: true }), 30 * 60 * 1000);
+
+// Load: keep saved city (coordinates); rotate university colors only on browser reload (F5)
+init(null, { rotateTheme: isBrowserReload() });
+</script>
+</body>
+</html>
